@@ -99,14 +99,20 @@
                 margin: 0 !important;
             }
             #rekap-print-area {
-                padding: 10mm 14mm !important;
+                padding: 8mm 10mm !important;
                 margin: 0 !important;
                 width: 100% !important;
                 box-sizing: border-box !important;
             }
+            #qr-poster-area {
+                margin: 0 auto !important;
+                max-width: 170mm !important;
+                border: 3px solid #1e1b4b !important;
+                page-break-inside: avoid !important;
+            }
             .print-kop-header {
-                padding-left: 10mm !important;
-                padding-right: 10mm !important;
+                padding-left: 8mm !important;
+                padding-right: 8mm !important;
             }
             .overflow-x-auto {
                 overflow: visible !important;
@@ -131,30 +137,36 @@
                 border: 1px solid #334155 !important;
                 min-width: 0 !important;
                 padding: 1.5px 1px !important;
-                font-size: 7px !important;
+                font-size: 6.8px !important;
                 line-height: 1.15 !important;
                 word-wrap: break-word !important;
                 overflow-wrap: break-word !important;
             }
             table.print-matrix-table th.col-no,
             table.print-matrix-table td.col-no {
-                width: 2.2% !important;
+                width: 2.1% !important;
             }
             table.print-matrix-table th.col-name,
             table.print-matrix-table td.col-name {
-                width: 11.5% !important;
+                width: 11% !important;
                 padding: 2px 3px !important;
             }
             table.print-matrix-table th.col-stat,
             table.print-matrix-table td.col-stat {
-                width: 2.3% !important;
+                width: 2.0% !important;
             }
             table.print-matrix-table td.col-day div,
             table.print-matrix-table th.col-day div {
-                font-size: 6.5px !important;
+                font-size: 6.3px !important;
                 line-height: 1.1 !important;
                 margin-top: 0 !important;
             }
+        }
+    </style>
+
+    <!-- Orientasi cetak dinamis: Landscape untuk Rekap, Portrait untuk Poster QR -->
+    <style id="dynamic-print-orientation">
+        @media print {
             @page {
                 margin: 4mm;
                 size: A4 landscape;
@@ -292,7 +304,7 @@
                         </span>
                     </div>
 
-                    <!-- Jam Digital Berjalan Modern (Tampil di HP & Laptop) -->
+                    <!-- Jam Digital Berjalan Modern (Tersinkronisasi Waktu Server) -->
                     <div class="bg-slate-950/45 backdrop-blur-md rounded-2xl border border-white/15 px-4 py-3.5 shadow-inner">
                         <div class="flex items-center justify-between mb-1.5">
                             <span class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-emerald-300">
@@ -300,7 +312,7 @@
                                     <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                                     <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
                                 </span>
-                                Waktu Saat Ini
+                                <span id="clock-source-label">Waktu Server</span>
                             </span>
                             <span id="hero-clock-tz" class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md bg-indigo-500/30 text-indigo-100 border border-indigo-300/30">WITA</span>
                         </div>
@@ -403,6 +415,11 @@
 
                 <div id="qr-reader" class="w-full overflow-hidden rounded-2xl bg-slate-900 min-h-[240px]"></div>
 
+                <button type="button" onclick="toggleQrCamera()" id="btn-switch-qr-camera" class="w-full py-2.5 px-4 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-bold text-xs flex items-center justify-center gap-2 transition active:scale-[0.98]">
+                    <i data-lucide="switch-camera" class="w-4 h-4"></i>
+                    <span id="qr-camera-label">Ganti Kamera (Aktif: Belakang)</span>
+                </button>
+
                 <div id="qr-fallback-box" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 space-y-2 text-center">
                     <p>Kamera tidak dapat dibuka. Pastikan Anda telah mengizinkan akses kamera pada browser HP.</p>
                     <button type="button" onclick="startQrScanner()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition">
@@ -492,13 +509,13 @@
         </section>
 
         <!-- ======================================================== -->
-        <!-- TAB 2: 1 QR CODE SEKOLAH (SIAP CETAK & TEMPEL)           -->
+        <!-- TAB 2: 1 QR CODE SEKOLAH (SIAP CETAK PORTRAIT & TEMPEL)  -->
         <!-- ======================================================== -->
         <section id="tab-qrcode" class="tab-content hidden fade-in max-w-2xl mx-auto">
             <div class="flex flex-wrap items-center justify-between gap-3 mb-5 no-print">
                 <div>
                     <h2 class="text-xl font-bold text-slate-800">1 QR Code Resmi Sekolah</h2>
-                    <p class="text-sm text-slate-500">Cetak dan tempelkan di Pos Satpam atau Dinding Gerbang Sekolah.</p>
+                    <p class="text-sm text-slate-500">Cetak (A4 Portrait) dan tempelkan di Pos Satpam atau Dinding Gerbang Sekolah.</p>
                 </div>
                 <div class="flex gap-2">
                     <button type="button" onclick="regenerateQrToken()" class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-xs flex items-center gap-1.5 shadow-sm transition">
@@ -507,7 +524,7 @@
                     </button>
                     <button type="button" onclick="printQrPoster()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs flex items-center gap-1.5 shadow-sm transition">
                         <i data-lucide="printer" class="w-4 h-4"></i>
-                        <span>Cetak Poster QR</span>
+                        <span>Cetak Poster QR (Portrait)</span>
                     </button>
                 </div>
             </div>
@@ -550,7 +567,7 @@
                     <div class="flex flex-wrap items-center gap-3">
                         <div>
                             <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Filter Bulan</label>
-                            <input type="month" id="filter-month" onchange="renderRekap()" class="rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 focus:border-indigo-500 outline-none">
+                            <input type="month" id="filter-month" onchange="onFilterMonthChange()" class="rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 focus:border-indigo-500 outline-none">
                         </div>
                         <div>
                             <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Jabatan</label>
@@ -562,18 +579,22 @@
                         </div>
                         <div>
                             <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Cari Nama</label>
-                            <input type="text" id="filter-search" oninput="renderRekap()" placeholder="Ketik nama..." class="rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-700 focus:border-indigo-500 outline-none w-44">
+                            <input type="text" id="filter-search" oninput="renderRekap()" placeholder="Ketik nama..." class="rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-700 focus:border-indigo-500 outline-none w-40">
                         </div>
                     </div>
 
                     <div class="flex flex-wrap gap-2">
-                        <button type="button" onclick="exportCSV()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs flex items-center gap-1.5 shadow-sm transition">
-                            <i data-lucide="download" class="w-4 h-4"></i>
-                            <span>Unduh Excel (CSV)</span>
+                        <button type="button" onclick="openHolidayManagerModal()" class="px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold text-xs flex items-center gap-1.5 shadow-sm transition">
+                            <i data-lucide="calendar-off" class="w-4 h-4"></i>
+                            <span>Atur Hari Libur</span>
                         </button>
-                        <button type="button" onclick="printRekapKepsek()" class="px-4 py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white font-semibold text-xs flex items-center gap-1.5 shadow-sm transition">
+                        <button type="button" onclick="exportCSV()" class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs flex items-center gap-1.5 shadow-sm transition">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            <span>Excel (CSV)</span>
+                        </button>
+                        <button type="button" onclick="printRekapKepsek()" class="px-3.5 py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white font-semibold text-xs flex items-center gap-1.5 shadow-sm transition">
                             <i data-lucide="printer" class="w-4 h-4"></i>
-                            <span>Cetak Laporan Kepsek</span>
+                            <span>Cetak Laporan</span>
                         </button>
                     </div>
                 </div>
@@ -582,7 +603,7 @@
             <!-- Kartu Statistik Ringkas (Disembunyikan saat Print) -->
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5 no-print">
                 <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-                    <p class="text-xs text-slate-500 font-medium">Total Log Absensi</p>
+                    <p class="text-xs text-slate-500 font-medium">Total Log Bulan Ini</p>
                     <p id="stat-total" class="text-2xl font-extrabold text-slate-800 mt-1">0</p>
                 </div>
                 <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
@@ -635,17 +656,18 @@
 
                 <!-- Judul Rekap Bulanan -->
                 <div class="text-center mb-4">
-                    <h3 class="text-sm sm:text-base font-extrabold uppercase text-slate-900">REKAP ABSENSI <span id="print-title-school">SD NEGERI 06 MANADO</span></h3>
+                    <h3 id="print-rekap-title" class="text-sm sm:text-base font-extrabold uppercase text-slate-900">REKAP ABSENSI SD NEGERI 06 MANADO</h3>
                     <p class="text-xs sm:text-sm font-bold uppercase text-slate-800 mt-0.5">BULAN <span id="print-period-label">NOVEMBER 2026</span></p>
                 </div>
 
-                <!-- Petunjuk Klik Detail Selfie (Khusus Tampilan Layar) -->
+                <!-- Petunjuk Klik Detail Selfie & Sakit/Izin (Khusus Tampilan Layar) -->
                 <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 no-print">
-                    <span><strong class="text-slate-700">Format Sel:</strong> Baris atas = Jam Masuk, Baris bawah = Jam Pulang. Klik jam untuk melihat bukti selfie &amp; GPS.</span>
-                    <span class="flex items-center gap-3">
-                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-600 inline-block"></span> Tepat Waktu</span>
-                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-600 inline-block"></span> Terlambat</span>
-                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-slate-200 border border-slate-300 inline-block"></span> Akhir Pekan</span>
+                    <span><strong class="text-slate-700">Tips Admin:</strong> Klik <strong>sel tanggal</strong> mana saja untuk lihat selfie/GPS atau tandai <strong>Sakit (S) / Izin (I)</strong>. Klik <strong>angka tanggal</strong> di atas untuk atur Hari Libur.</span>
+                    <span class="flex flex-wrap items-center gap-3">
+                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-600 inline-block"></span> Hadir</span>
+                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500 inline-block"></span> Sakit (S)</span>
+                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-sky-500 inline-block"></span> Izin (I)</span>
+                        <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-200 border border-rose-400 inline-block"></span> Libur (L)</span>
                     </span>
                 </div>
 
@@ -665,7 +687,8 @@
                 <div class="mt-4 flex flex-col sm:flex-row sm:items-start justify-between gap-4 text-[10px] sm:text-xs text-slate-700">
                     <div>
                         <p class="font-semibold text-slate-800">Keterangan:</p>
-                        <p>HK = Hari Kerja &nbsp;|&nbsp; H = Hadir &nbsp;|&nbsp; T = Terlambat &nbsp;|&nbsp; TK = Tanpa Keterangan</p>
+                        <p>HK = Hari Kerja &nbsp;|&nbsp; H = Hadir &nbsp;|&nbsp; S = Sakit &nbsp;|&nbsp; I = Izin &nbsp;|&nbsp; T = Terlambat &nbsp;|&nbsp; TK = Tanpa Keterangan &nbsp;|&nbsp; L = Libur Nasional/Sekolah</p>
+                        <div id="print-holiday-notes" class="mt-1 text-[10px] text-rose-700 font-medium"></div>
                         <p id="print-timestamp" class="mt-2 font-mono text-[10px] text-slate-500">date: -</p>
                     </div>
 
@@ -713,6 +736,16 @@
                         <div>
                             <label class="block text-xs font-semibold text-slate-600 mb-1">Alamat Sekolah</label>
                             <input type="text" id="set-school-address" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 focus:border-indigo-500 outline-none">
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Judul Rekap Laporan (Cetak)</label>
+                                <input type="text" id="set-rekap-title" placeholder="Contoh: REKAP ABSENSI SD NEGERI 06 MANADO" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 focus:border-indigo-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Kota Tanda Tangan</label>
+                                <input type="text" id="set-sign-city" placeholder="Contoh: Manado" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 focus:border-indigo-500 outline-none">
+                            </div>
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
@@ -800,7 +833,7 @@
                     </div>
                 </div>
 
-                <!-- Kolom Kanan: Kelola Daftar Petugas -->
+                <!-- Kolom Kanan: Kelola Daftar Petugas & Perawatan Database -->
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col">
                     <div class="flex items-center gap-2.5 border-b border-slate-100 pb-3 mb-4">
                         <i data-lucide="users" class="w-5 h-5 text-emerald-600"></i>
@@ -824,12 +857,25 @@
                     </div>
 
                     <!-- List Petugas -->
-                    <div id="staff-list-container" class="space-y-2 flex-1 overflow-y-auto max-h-[340px] pr-1">
+                    <div id="staff-list-container" class="space-y-2 flex-1 overflow-y-auto max-h-[300px] pr-1">
                         <!-- Diisi oleh JS -->
                     </div>
 
-                    <!-- Reset Semua Data -->
-                    <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+                    <!-- Perawatan Penyimpanan Cloud (Hemat Kuota Jangka Panjang) -->
+                    <div class="mt-4 p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-100 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <div>
+                                <p class="text-xs font-bold text-indigo-900">Hemat Kuota Firebase (Jangka Panjang)</p>
+                                <p class="text-[11px] text-indigo-700/80">Hapus foto selfie berusia &gt; 3 bulan tanpa menghapus arsip jam absensi.</p>
+                            </div>
+                            <button type="button" onclick="confirmCleanupOldPhotos()" class="shrink-0 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+                                Bersihkan Foto Lama
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Status Koneksi & Reset -->
+                    <div class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
                         <span id="sync-status-text" class="text-xs text-slate-500 font-medium flex items-center gap-1.5">
                             <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse inline-block"></span>
                             Menghubungkan ke Firebase...
@@ -847,7 +893,7 @@
 
     <!-- Footer -->
     <footer class="text-center py-4 text-xs text-slate-400 no-print">
-        SIABSEN (Sistem Informasi Absensi Sekolah) &bull; Sistem Absensi Anti-Curang (QR + GPS + Selfie)
+        SIABSEN (Sistem Informasi Absensi Sekolah) &bull; Sistem Absensi Anti-Curang (QR + GPS + Selfie + Waktu Server)
     </footer>
 
     <!-- ========================================== -->
@@ -856,7 +902,20 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import {
+            getFirestore,
+            doc,
+            setDoc,
+            getDoc,
+            updateDoc,
+            deleteDoc,
+            onSnapshot,
+            collection,
+            query,
+            where,
+            getDocs,
+            serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // ============================================================
         // 1. KONFIGURASI DEFAULT & FIREBASE MILIK SEKOLAH
@@ -876,6 +935,8 @@
             kopLine2: 'DINAS PENDIDIKAN DAN KEBUDAYAAN',
             schoolName: 'SD NEGERI 06 MANADO',
             schoolAddress: 'Jl. Pendidikan No. 06, Kota Manado, Sulawesi Utara',
+            rekapTitle: 'REKAP ABSENSI SD NEGERI 06 MANADO',
+            signCity: 'Manado',
             kepsekName: 'Drs. H. Sudirman, M.Pd.',
             kepsekNip: '19680512 199403 1 008',
             lat: 1.474830,
@@ -895,10 +956,22 @@
         let currentUser = null;
         const appId = 'siabsen-sekolah';
 
-        // State Data Real-Time
+        // Unsubscriber Query Hemat Kuota
+        let unsubscribeTodayLogs = null;
+        let unsubscribeMonthLogs = null;
+        let activeTodayIsoSub = '';
+        let activeMonthSub = '';
+
+        // Selisih Waktu Server Firebase (ms) terhadap jam perangkat
+        let serverClockOffsetMs = 0;
+        let isServerClockSynced = false;
+
+        // State Data Real-Time (Dipisah agar HP Petugas hanya muat data hari ini)
         let appSettings = { ...DEFAULT_SETTINGS };
         let staffList = [];
-        let attendanceLogs = [];
+        let todayLogs = [];       // Khusus hari ini (untuk HP Petugas)
+        let monthLogs = [];       // Khusus bulan terpilih (untuk Admin Rekap)
+        let holidaysMap = {};     // { 'YYYY-MM-DD': { dateIso, label } }
         let selectedStaffId = localStorage.getItem('siabsen_last_staff_id') || '';
         let isAdminLoggedIn = false;
         let hasInitialGpsChecked = false;
@@ -914,10 +987,46 @@
 
         // Instance Kamera
         let html5QrCodeInstance = null;
+        let qrFacingMode = 'environment';
         let selfieVideoStream = null;
 
         // ============================================================
-        // 2. INISIALISASI FIREBASE & SINKRONISASI REAL-TIME
+        // 2. WAKTU SERVER FIREBASE (ANTI-MANIPULASI JAM HP)
+        // ============================================================
+        function getNowServerSynced() {
+            return new Date(Date.now() + serverClockOffsetMs);
+        }
+
+        async function fetchAuthoritativeServerDate() {
+            if (!db || !currentUser) {
+                return { date: getNowServerSynced(), source: 'Jam Perangkat' };
+            }
+            try {
+                const probeRef = doc(db, 'artifacts', appId, 'public', 'data', 'siabsen_clock', currentUser.uid);
+                const tBefore = Date.now();
+                await setDoc(probeRef, { ts: serverTimestamp() });
+                const snap = await getDoc(probeRef);
+                const tAfter = Date.now();
+                if (snap.exists() && snap.data().ts && typeof snap.data().ts.toDate === 'function') {
+                    const serverDate = snap.data().ts.toDate();
+                    const midLocal = Math.round((tBefore + tAfter) / 2);
+                    serverClockOffsetMs = serverDate.getTime() - midLocal;
+                    isServerClockSynced = true;
+                    const lbl = document.getElementById('clock-source-label');
+                    if (lbl) lbl.textContent = 'Waktu Server Firebase';
+                    return { date: serverDate, source: 'Server Firebase' };
+                }
+            } catch (err) {
+                console.warn('Sinkronisasi waktu server gagal, memakai estimasi:', err);
+            }
+            return {
+                date: getNowServerSynced(),
+                source: isServerClockSynced ? 'Server Firebase (Sinkron)' : 'Jam Perangkat'
+            };
+        }
+
+        // ============================================================
+        // 3. INISIALISASI FIREBASE & QUERY HEMAT KUOTA
         // ============================================================
         function setSyncStatus(text, colorType = 'success') {
             const el = document.getElementById('sync-status-text');
@@ -948,6 +1057,87 @@
             return collection(db, 'artifacts', appId, 'public', 'data', 'siabsen_logs');
         }
 
+        function getHolidaysColRef() {
+            return collection(db, 'artifacts', appId, 'public', 'data', 'siabsen_holidays');
+        }
+
+        // Listener Hemat Kuota 1: Hanya log HARI INI untuk HP Petugas
+        function subscribeTodayLogs() {
+            if (!db || !currentUser) return;
+            const todayIso = formatDateISO(getNowServerSynced());
+            if (activeTodayIsoSub === todayIso && unsubscribeTodayLogs) return;
+
+            if (unsubscribeTodayLogs) {
+                unsubscribeTodayLogs();
+                unsubscribeTodayLogs = null;
+            }
+            activeTodayIsoSub = todayIso;
+
+            const qToday = query(getLogsColRef(), where('dateIso', '==', todayIso));
+            unsubscribeTodayLogs = onSnapshot(
+                qToday,
+                (snapshot) => {
+                    const items = [];
+                    snapshot.forEach((d) => items.push({ id: d.id, ...d.data() }));
+                    items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                    todayLogs = items;
+                    updateTodayStaffStatus();
+                },
+                (err) => {
+                    console.error('Error listener todayLogs:', err);
+                    setSyncStatus('Cek Firestore Rules di Firebase Console', 'error');
+                }
+            );
+        }
+
+        // Listener Hemat Kuota 2: Hanya log BULAN TERPILIH untuk Admin Rekap
+        function subscribeMonthLogs() {
+            if (!db || !currentUser || !isAdminLoggedIn) return;
+            const { year, month } = getSelectedYearMonth();
+            const monthKey = `${year}-${String(month).padStart(2, '0')}`;
+            if (activeMonthSub === monthKey && unsubscribeMonthLogs) return;
+
+            if (unsubscribeMonthLogs) {
+                unsubscribeMonthLogs();
+                unsubscribeMonthLogs = null;
+            }
+            activeMonthSub = monthKey;
+
+            const daysInMonth = new Date(year, month, 0).getDate();
+            const startIso = `${monthKey}-01`;
+            const endIso = `${monthKey}-${String(daysInMonth).padStart(2, '0')}`;
+
+            const qMonth = query(
+                getLogsColRef(),
+                where('dateIso', '>=', startIso),
+                where('dateIso', '<=', endIso)
+            );
+
+            unsubscribeMonthLogs = onSnapshot(
+                qMonth,
+                (snapshot) => {
+                    const items = [];
+                    snapshot.forEach((d) => items.push({ id: d.id, ...d.data() }));
+                    items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                    monthLogs = items;
+                    renderRekap();
+                },
+                (err) => {
+                    console.error('Error listener monthLogs:', err);
+                    setSyncStatus('Cek Firestore Rules di Firebase Console', 'error');
+                }
+            );
+        }
+
+        function unsubscribeAdminListeners() {
+            if (unsubscribeMonthLogs) {
+                unsubscribeMonthLogs();
+                unsubscribeMonthLogs = null;
+            }
+            activeMonthSub = '';
+            monthLogs = [];
+        }
+
         async function initFirebaseSync() {
             try {
                 const app = initializeApp(FIREBASE_CONFIG);
@@ -962,7 +1152,10 @@
                     return;
                 }
 
-                setSyncStatus('Terhubung ke Firebase (absensatpam-91d69)', 'success');
+                setSyncStatus('Terhubung ke Firebase (Hemat Kuota Aktif)', 'success');
+
+                // Kalibrasi waktu server Firebase sejak awal
+                await fetchAuthoritativeServerDate();
 
                 // Listener 1: Pengaturan Sekolah
                 onSnapshot(
@@ -975,7 +1168,7 @@
                         }
                         applySettingsToUI();
                         generateSchoolQrCode();
-                        renderRekap();
+                        if (isAdminLoggedIn) renderRekap();
 
                         if (!hasInitialGpsChecked) {
                             hasInitialGpsChecked = true;
@@ -997,14 +1190,12 @@
                     getStaffColRef(),
                     (snapshot) => {
                         const items = [];
-                        snapshot.forEach((d) => {
-                            items.push({ id: d.id, ...d.data() });
-                        });
+                        snapshot.forEach((d) => items.push({ id: d.id, ...d.data() }));
                         items.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
                         staffList = items;
                         renderStaffDropdown();
                         renderStaffManagementList();
-                        renderRekap();
+                        if (isAdminLoggedIn) renderRekap();
                     },
                     (err) => {
                         console.error('Error listener staff:', err);
@@ -1012,24 +1203,28 @@
                     }
                 );
 
-                // Listener 3: Riwayat Absensi
+                // Listener 3: Hari Libur Nasional / Sekolah
                 onSnapshot(
-                    getLogsColRef(),
+                    getHolidaysColRef(),
                     (snapshot) => {
-                        const items = [];
+                        const map = {};
                         snapshot.forEach((d) => {
-                            items.push({ id: d.id, ...d.data() });
+                            const data = d.data();
+                            if (data && data.dateIso) map[data.dateIso] = { id: d.id, ...data };
                         });
-                        items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-                        attendanceLogs = items;
-                        updateTodayStaffStatus();
-                        renderRekap();
+                        holidaysMap = map;
+                        if (isAdminLoggedIn) renderRekap();
                     },
                     (err) => {
-                        console.error('Error listener logs:', err);
-                        setSyncStatus('Cek Firestore Rules di Firebase Console', 'error');
+                        console.error('Error listener holidays:', err);
                     }
                 );
+
+                // Listener 4: Hanya log HARI INI untuk tampilan Petugas
+                subscribeTodayLogs();
+
+                // Jika admin sudah login, aktifkan listener bulan terpilih
+                if (isAdminLoggedIn) subscribeMonthLogs();
             } catch (err) {
                 console.error('Gagal menghubungkan Firebase:', err);
                 setSyncStatus('Gagal terhubung: Pastikan Authentication Anonymous aktif', 'error');
@@ -1043,7 +1238,7 @@
                 renderStaffManagementList();
 
                 // Set default filter bulan ke bulan berjalan
-                const now = new Date();
+                const now = getNowServerSynced();
                 const filterMonth = document.getElementById('filter-month');
                 if (filterMonth && !filterMonth.value) {
                     filterMonth.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
@@ -1052,7 +1247,6 @@
                 updateAuthUI();
                 startLiveClock();
                 generateSchoolQrCode();
-                renderRekap();
 
                 // Mulai koneksi Firebase real-time
                 initFirebaseSync();
@@ -1115,6 +1309,7 @@
                 isAdminLoggedIn = true;
                 if (errMsg) errMsg.classList.add('hidden');
                 updateAuthUI();
+                subscribeMonthLogs();
                 switchTab('rekap');
                 showToast('Berhasil masuk sebagai Admin!', 'success');
             } else {
@@ -1125,13 +1320,14 @@
 
         function logoutAdmin() {
             isAdminLoggedIn = false;
+            unsubscribeAdminListeners();
             updateAuthUI();
             switchTab('absen');
             showToast('Anda telah keluar dari Mode Admin.', 'info');
         }
 
         // ============================================================
-        // 3. JAM REAL-TIME, FORMAT TANGGAL & NAVIGASI TAB
+        // 4. JAM REAL-TIME (TERSINKRON SERVER), TANGGAL & NAVIGASI TAB
         // ============================================================
         function getIndonesiaTimezoneLabel() {
             const offsetHours = -(new Date().getTimezoneOffset() / 60);
@@ -1149,7 +1345,7 @@
             if (heroTz) heroTz.textContent = tzLabel;
 
             function update() {
-                const now = new Date();
+                const now = getNowServerSynced();
                 const hh = String(now.getHours()).padStart(2, '0');
                 const mm = String(now.getMinutes()).padStart(2, '0');
                 const ss = String(now.getSeconds()).padStart(2, '0');
@@ -1170,6 +1366,12 @@
 
                 const dateEl = document.getElementById('mobile-date');
                 if (dateEl) dateEl.textContent = formatDateIndoLong(now);
+
+                // Jika pergantian hari lewat tengah malam, perbarui listener hari ini
+                const currentIso = formatDateISO(now);
+                if (activeTodayIsoSub && activeTodayIsoSub !== currentIso) {
+                    subscribeTodayLogs();
+                }
             }
             update();
             setInterval(update, 1000);
@@ -1214,13 +1416,29 @@
             }
 
             if (tabName === 'qrcode') generateSchoolQrCode();
-            if (tabName === 'rekap') renderRekap();
+            if (tabName === 'rekap') {
+                subscribeMonthLogs();
+                renderRekap();
+            }
             if (typeof lucide !== 'undefined') lucide.createIcons();
         }
 
         // ============================================================
-        // 4. ALUR ABSENSI SIMPEL (2 KALI SENTUH: QR -> SELFIE -> KIRIM)
+        // 5. ALUR ABSENSI SIMPEL (2 KALI SENTUH: QR -> SELFIE -> KIRIM)
         // ============================================================
+        function getTodayLogsForSelectedStaff() {
+            const select = document.getElementById('absen-staff-select');
+            const staffId = select ? select.value : '';
+            if (!staffId) return { staffId: '', masukLog: null, pulangLog: null };
+            const todayIso = formatDateISO(getNowServerSynced());
+            const staffToday = todayLogs.filter(l => l.staffId === staffId && l.dateIso === todayIso);
+            return {
+                staffId,
+                masukLog: staffToday.find(l => l.type === 'Masuk') || null,
+                pulangLog: staffToday.find(l => l.type === 'Pulang') || null
+            };
+        }
+
         function onStaffChange() {
             const select = document.getElementById('absen-staff-select');
             if (select && select.value) {
@@ -1231,13 +1449,7 @@
         }
 
         function updateTodayStaffStatus() {
-            const select = document.getElementById('absen-staff-select');
-            const staffId = select ? select.value : '';
-            const todayIso = formatDateISO(new Date());
-
-            const todayLogs = attendanceLogs.filter(l => l.staffId === staffId && l.dateIso === todayIso);
-            const masukLog = todayLogs.find(l => l.type === 'Masuk');
-            const pulangLog = todayLogs.find(l => l.type === 'Pulang');
+            const { masukLog, pulangLog } = getTodayLogsForSelectedStaff();
 
             const masukEl = document.getElementById('today-masuk-time');
             const pulangEl = document.getElementById('today-pulang-time');
@@ -1245,6 +1457,8 @@
             if (pulangEl) pulangEl.textContent = pulangLog ? pulangLog.time : '--:--';
 
             if (masukLog && !pulangLog) {
+                selectAbsenType('Pulang', true);
+            } else if (masukLog && pulangLog) {
                 selectAbsenType('Pulang', true);
             } else {
                 selectAbsenType('Masuk', true);
@@ -1258,17 +1472,47 @@
             const bigBtn = document.getElementById('btn-big-absen');
             const bigBtnText = document.getElementById('btn-big-absen-text');
             const badge = document.getElementById('auto-type-badge');
+            const { masukLog, pulangLog } = getTodayLogsForSelectedStaff();
 
             if (type === 'Masuk') {
                 btnMasuk.className = 'px-5 py-1.5 rounded-xl text-xs font-bold bg-white text-emerald-700 shadow-sm transition';
                 btnPulang.className = 'px-5 py-1.5 rounded-xl text-xs font-semibold text-slate-500 hover:text-slate-700 transition';
+            } else {
+                btnPulang.className = 'px-5 py-1.5 rounded-xl text-xs font-bold bg-white text-sky-700 shadow-sm transition';
+                btnMasuk.className = 'px-5 py-1.5 rounded-xl text-xs font-semibold text-slate-500 hover:text-slate-700 transition';
+            }
+
+            // Kunci tombol jika sudah absen hari ini (Anti-Dobel)
+            if (masukLog && pulangLog) {
+                bigBtn.className = 'w-full py-5 px-6 rounded-2xl bg-slate-200 text-slate-500 font-extrabold text-base sm:text-lg flex items-center justify-center gap-3 cursor-not-allowed transition';
+                bigBtnText.textContent = 'ABSEN HARI INI SELESAI';
+                badge.className = 'inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 mb-2';
+                badge.textContent = `Lengkap: Masuk (${masukLog.time}) & Pulang (${pulangLog.time})`;
+                return;
+            }
+
+            if (type === 'Masuk' && masukLog) {
+                bigBtn.className = 'w-full py-5 px-6 rounded-2xl bg-slate-200 text-slate-500 font-extrabold text-base sm:text-lg flex items-center justify-center gap-3 cursor-not-allowed transition';
+                bigBtnText.textContent = `SUDAH ABSEN MASUK (${masukLog.time})`;
+                badge.className = 'inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 mb-2';
+                badge.textContent = 'Absen Masuk Hari Ini Sudah Tercatat';
+                return;
+            }
+
+            if (type === 'Pulang' && pulangLog) {
+                bigBtn.className = 'w-full py-5 px-6 rounded-2xl bg-slate-200 text-slate-500 font-extrabold text-base sm:text-lg flex items-center justify-center gap-3 cursor-not-allowed transition';
+                bigBtnText.textContent = `SUDAH ABSEN PULANG (${pulangLog.time})`;
+                badge.className = 'inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 mb-2';
+                badge.textContent = 'Absen Pulang Hari Ini Sudah Tercatat';
+                return;
+            }
+
+            if (type === 'Masuk') {
                 bigBtn.className = 'w-full py-5 px-6 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-extrabold text-base sm:text-lg shadow-lg shadow-emerald-600/30 flex items-center justify-center gap-3 transition active:scale-[0.98]';
                 bigBtnText.textContent = 'ABSEN MASUK SEKARANG';
                 badge.className = 'inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 mb-2';
                 badge.textContent = isAuto ? 'Otomatis: Absen Masuk' : 'Pilihan: Absen Masuk';
             } else {
-                btnPulang.className = 'px-5 py-1.5 rounded-xl text-xs font-bold bg-white text-sky-700 shadow-sm transition';
-                btnMasuk.className = 'px-5 py-1.5 rounded-xl text-xs font-semibold text-slate-500 hover:text-slate-700 transition';
                 bigBtn.className = 'w-full py-5 px-6 rounded-2xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white font-extrabold text-base sm:text-lg shadow-lg shadow-sky-600/30 flex items-center justify-center gap-3 transition active:scale-[0.98]';
                 bigBtnText.textContent = 'ABSEN PULANG SEKARANG';
                 badge.className = 'inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-sky-100 text-sky-800 mb-2';
@@ -1277,9 +1521,22 @@
         }
 
         function startSimpleAbsenFlow() {
-            const staffId = document.getElementById('absen-staff-select').value;
+            const { staffId, masukLog, pulangLog } = getTodayLogsForSelectedStaff();
             if (!staffId) {
                 showToast('Pilih nama petugas terlebih dahulu.', 'warning');
+                return;
+            }
+
+            if (masukLog && pulangLog) {
+                showToast(`Absen Masuk (${masukLog.time}) & Pulang (${pulangLog.time}) hari ini sudah lengkap.`, 'info');
+                return;
+            }
+            if (activeAbsenType === 'Masuk' && masukLog) {
+                showToast(`Anda sudah Absen Masuk hari ini pukul ${masukLog.time}. Silakan pilih Absen Pulang.`, 'warning');
+                return;
+            }
+            if (activeAbsenType === 'Pulang' && pulangLog) {
+                showToast(`Anda sudah Absen Pulang hari ini pukul ${pulangLog.time}.`, 'warning');
                 return;
             }
 
@@ -1310,7 +1567,7 @@
         }
 
         // ============================================================
-        // 5. PENGAMAN GPS, SCAN QR & SELFIE WATERMARK
+        // 6. PENGAMAN GPS, SCAN QR & SELFIE WATERMARK
         // ============================================================
         function updateGpsPill(text, colorClass) {
             const pill = document.getElementById('gps-auto-pill');
@@ -1383,6 +1640,13 @@
             const fallbackBox = document.getElementById('qr-fallback-box');
             fallbackBox.classList.add('hidden');
 
+            const labelEl = document.getElementById('qr-camera-label');
+            if (labelEl) {
+                labelEl.textContent = qrFacingMode === 'environment'
+                    ? 'Ganti Kamera (Aktif: Belakang)'
+                    : 'Ganti Kamera (Aktif: Depan)';
+            }
+
             try {
                 if (typeof Html5Qrcode === 'undefined') {
                     fallbackBox.classList.remove('hidden');
@@ -1390,7 +1654,7 @@
                 }
                 html5QrCodeInstance = new Html5Qrcode('qr-reader');
                 html5QrCodeInstance.start(
-                    { facingMode: 'environment' },
+                    { facingMode: qrFacingMode },
                     { fps: 10, qrbox: { width: 210, height: 210 } },
                     (decodedText) => onQrScanSuccess(decodedText),
                     () => {}
@@ -1403,18 +1667,23 @@
         }
 
         function stopQrScanner() {
-            if (html5QrCodeInstance) {
-                try {
-                    html5QrCodeInstance.stop().then(() => {
-                        html5QrCodeInstance.clear();
-                        html5QrCodeInstance = null;
-                    }).catch(() => {
-                        html5QrCodeInstance = null;
-                    });
-                } catch (e) {
-                    html5QrCodeInstance = null;
-                }
+            if (!html5QrCodeInstance) return Promise.resolve();
+            const instance = html5QrCodeInstance;
+            html5QrCodeInstance = null;
+            try {
+                return instance.stop()
+                    .then(() => instance.clear())
+                    .catch(() => {});
+            } catch (e) {
+                return Promise.resolve();
             }
+        }
+
+        async function toggleQrCamera() {
+            qrFacingMode = qrFacingMode === 'environment' ? 'user' : 'environment';
+            await stopQrScanner();
+            startQrScanner();
+            showToast(`Beralih ke kamera ${qrFacingMode === 'environment' ? 'belakang' : 'depan'}...`, 'info');
         }
 
         function onQrScanSuccess(decodedText) {
@@ -1471,7 +1740,7 @@
         function drawWatermarkOnCanvas(ctx, width, height) {
             const select = document.getElementById('absen-staff-select');
             const staff = staffList.find(s => s.id === select.value);
-            const now = new Date();
+            const now = getNowServerSynced();
             const stamp = `${now.toLocaleDateString('id-ID')} ${now.toLocaleTimeString('id-ID', { hour12: false })}`;
 
             ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
@@ -1516,8 +1785,21 @@
             const staff = staffList.find(s => s.id === select.value);
             if (!staff) return;
 
-            const now = new Date();
-            const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            // Ambil waktu resmi langsung dari server Firebase agar jam HP tidak bisa dimanipulasi
+            const { date: serverNow, source: timeSource } = await fetchAuthoritativeServerDate();
+            const todayIso = formatDateISO(serverNow);
+
+            // Verifikasi akhir anti-dobel
+            const alreadyExists = todayLogs.find(
+                l => l.staffId === staff.id && l.dateIso === todayIso && l.type === activeAbsenType
+            );
+            if (alreadyExists) {
+                cancelSimpleAbsenFlow();
+                showToast(`Absen ${activeAbsenType} atas nama ${staff.name} hari ini sudah tercatat (${alreadyExists.time}).`, 'warning');
+                return;
+            }
+
+            const timeStr = `${String(serverNow.getHours()).padStart(2, '0')}:${String(serverNow.getMinutes()).padStart(2, '0')}`;
             let status = 'Tepat Waktu';
             if (activeAbsenType === 'Masuk') {
                 status = timeStr > appSettings.lateTime ? 'Terlambat' : 'Tepat Waktu';
@@ -1526,10 +1808,13 @@
             }
 
             const newLog = {
-                id: 'log-' + Date.now(),
-                createdAt: Date.now(),
-                dateIso: formatDateISO(now),
-                dateDisplay: formatDateIndoShort(now),
+                id: 'log-' + serverNow.getTime() + '-' + Math.random().toString(36).slice(2, 6),
+                createdAt: serverNow.getTime(),
+                serverRecordedAt: serverTimestamp(),
+                timeSource: timeSource,
+                dateIso: todayIso,
+                monthKey: todayIso.slice(0, 7),
+                dateDisplay: formatDateIndoShort(serverNow),
                 time: timeStr,
                 staffId: staff.id,
                 staffName: staff.name,
@@ -1545,13 +1830,12 @@
                 if (db && currentUser) {
                     await setDoc(doc(getLogsColRef(), newLog.id), newLog);
                 } else {
-                    attendanceLogs.unshift(newLog);
+                    todayLogs.unshift(newLog);
                     updateTodayStaffStatus();
-                    renderRekap();
                 }
 
                 cancelSimpleAbsenFlow();
-                showToast(`Absen ${activeAbsenType} atas nama ${staff.name} berhasil dicatat (${timeStr})!`, 'success');
+                showToast(`Absen ${activeAbsenType} atas nama ${staff.name} berhasil dicatat (${timeStr} • ${timeSource})!`, 'success');
             } catch (err) {
                 console.error('Gagal menyimpan absensi:', err);
                 showToast('Gagal menyimpan ke server. Periksa koneksi internet lalu coba lagi.', 'error');
@@ -1559,8 +1843,18 @@
         }
 
         // ============================================================
-        // 6. 1 QR CODE SEKOLAH (GENERATOR & CETAK POSTER)
+        // 7. 1 QR CODE SEKOLAH (GENERATOR & CETAK POSTER PORTRAIT)
         // ============================================================
+        function setPrintOrientation(orientation) {
+            const styleEl = document.getElementById('dynamic-print-orientation');
+            if (!styleEl) return;
+            if (orientation === 'portrait') {
+                styleEl.textContent = `@media print { @page { margin: 12mm; size: A4 portrait; } }`;
+            } else {
+                styleEl.textContent = `@media print { @page { margin: 4mm; size: A4 landscape; } }`;
+            }
+        }
+
         function generateSchoolQrCode() {
             const container = document.getElementById('school-qrcode-canvas');
             if (!container) return;
@@ -1589,7 +1883,7 @@
 
         async function regenerateQrToken() {
             const rand = Math.random().toString(36).substring(2, 6).toUpperCase();
-            appSettings.qrToken = `QR-SEKOLAH-${new Date().getFullYear()}-${rand}`;
+            appSettings.qrToken = `QR-SEKOLAH-${getNowServerSynced().getFullYear()}-${rand}`;
             try {
                 if (db && currentUser) {
                     await setDoc(getSettingsDocRef(), appSettings);
@@ -1603,19 +1897,160 @@
         }
 
         function printQrPoster() {
-            window.print();
+            setPrintOrientation('portrait');
+            setTimeout(() => window.print(), 80);
         }
 
         // ============================================================
-        // 7. REKAP & CETAK KEPALA SEKOLAH (FORMAT MATRIKS BULANAN)
+        // 8. HARI LIBUR NASIONAL / SEKOLAH & STATUS SAKIT / IZIN
         // ============================================================
+        function openHolidayManagerModal(prefillDateIso = '') {
+            const { year, month } = getSelectedYearMonth();
+            const monthPrefix = `${year}-${String(month).padStart(2, '0')}`;
+            const monthHolidays = Object.values(holidaysMap)
+                .filter(h => h.dateIso.startsWith(monthPrefix))
+                .sort((a, b) => a.dateIso.localeCompare(b.dateIso));
+
+            const defaultDate = prefillDateIso || `${monthPrefix}-01`;
+            const existingLabel = prefillDateIso && holidaysMap[prefillDateIso] ? holidaysMap[prefillDateIso].label : '';
+
+            const listHtml = monthHolidays.length === 0
+                ? '<p class="text-xs text-slate-400 text-center py-3">Belum ada hari libur nasional/sekolah di bulan ini.</p>'
+                : monthHolidays.map(h => `
+                    <div class="flex items-center justify-between p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs">
+                        <div>
+                            <span class="font-bold text-rose-800 font-mono">${escapeHtml(h.dateIso)}</span>
+                            <span class="text-slate-700 ml-1.5">${escapeHtml(h.label)}</span>
+                        </div>
+                        <button type="button" onclick="removeHoliday('${h.dateIso}')" class="text-rose-600 hover:text-rose-800 font-bold px-2 py-0.5 rounded-lg hover:bg-rose-100">Hapus</button>
+                    </div>
+                `).join('');
+
+            openModal(
+                'Atur Hari Libur Nasional / Sekolah',
+                `
+                <div class="space-y-4">
+                    <p class="text-xs text-slate-500">Tanggal yang ditandai libur tidak akan dihitung sebagai Hari Kerja (HK) maupun Tanpa Keterangan (TK).</p>
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Pilih Tanggal</label>
+                            <input type="date" id="holiday-date-input" value="${escapeHtml(defaultDate)}" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium outline-none focus:border-indigo-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Keterangan Libur</label>
+                            <input type="text" id="holiday-label-input" value="${escapeHtml(existingLabel)}" placeholder="Contoh: Libur Nasional / Cuti Bersama" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-indigo-500">
+                        </div>
+                        <button type="button" onclick="saveHoliday()" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs transition">
+                            Simpan Hari Libur
+                        </button>
+                    </div>
+                    <div class="space-y-2 max-h-48 overflow-y-auto pr-1">
+                        <p class="text-[11px] font-bold uppercase text-slate-500">Daftar Libur Bulan Ini</p>
+                        ${listHtml}
+                    </div>
+                </div>
+                `,
+                `<button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-700 font-semibold text-xs">Tutup</button>`
+            );
+        }
+
+        async function saveHoliday() {
+            const dateIso = document.getElementById('holiday-date-input')?.value;
+            const label = document.getElementById('holiday-label-input')?.value.trim() || 'Hari Libur Nasional';
+            if (!dateIso) {
+                showToast('Pilih tanggal libur terlebih dahulu.', 'warning');
+                return;
+            }
+            const item = { dateIso, label, updatedAt: Date.now() };
+            try {
+                if (db && currentUser) {
+                    await setDoc(doc(getHolidaysColRef(), dateIso), item);
+                } else {
+                    holidaysMap[dateIso] = item;
+                    renderRekap();
+                }
+                showToast(`Hari libur ${dateIso} (${label}) berhasil disimpan.`, 'success');
+                openHolidayManagerModal();
+            } catch (err) {
+                console.error('Gagal menyimpan hari libur:', err);
+                showToast('Gagal menyimpan hari libur ke server.', 'error');
+            }
+        }
+
+        async function removeHoliday(dateIso) {
+            try {
+                if (db && currentUser) {
+                    await deleteDoc(doc(getHolidaysColRef(), dateIso));
+                } else {
+                    delete holidaysMap[dateIso];
+                    renderRekap();
+                }
+                showToast(`Hari libur ${dateIso} dihapus.`, 'info');
+                openHolidayManagerModal();
+            } catch (err) {
+                console.error('Gagal menghapus hari libur:', err);
+                showToast('Gagal menghapus hari libur.', 'error');
+            }
+        }
+
+        async function saveLeaveStatus(staffId, dateIso, leaveType) {
+            const staff = staffList.find(s => s.id === staffId);
+            if (!staff) return;
+
+            const noteInput = document.getElementById('leave-note-input');
+            const notes = noteInput ? noteInput.value.trim() : '';
+            const leaveDocId = `leave-${staffId}-${dateIso}`;
+            const dt = new Date(`${dateIso}T08:00:00`);
+
+            const leaveLog = {
+                id: leaveDocId,
+                createdAt: Date.now(),
+                dateIso: dateIso,
+                monthKey: dateIso.slice(0, 7),
+                dateDisplay: formatDateIndoShort(dt),
+                time: leaveType === 'Sakit' ? 'S' : 'I',
+                staffId: staff.id,
+                staffName: staff.name,
+                role: staff.role,
+                type: 'Keterangan',
+                status: leaveType, // 'Sakit' atau 'Izin'
+                gpsStatus: 'Input Admin',
+                timeSource: 'Input Admin',
+                selfie: '',
+                notes: notes || (leaveType === 'Sakit' ? 'Keterangan Sakit' : 'Keterangan Izin')
+            };
+
+            try {
+                if (db && currentUser) {
+                    await setDoc(doc(getLogsColRef(), leaveDocId), leaveLog);
+                } else {
+                    monthLogs = monthLogs.filter(l => l.id !== leaveDocId);
+                    monthLogs.push(leaveLog);
+                    renderRekap();
+                }
+                closeModal();
+                showToast(`${staff.name} ditandai ${leaveType} pada ${dateIso}.`, 'success');
+            } catch (err) {
+                console.error('Gagal menyimpan status Sakit/Izin:', err);
+                showToast('Gagal menyimpan status ke server.', 'error');
+            }
+        }
+
+        // ============================================================
+        // 9. REKAP & CETAK KEPALA SEKOLAH (FORMAT MATRIKS BULANAN)
+        // ============================================================
+        function onFilterMonthChange() {
+            subscribeMonthLogs();
+            renderRekap();
+        }
+
         function getSelectedYearMonth() {
             const monthInput = document.getElementById('filter-month').value;
             if (monthInput && monthInput.includes('-')) {
                 const [y, m] = monthInput.split('-').map(n => parseInt(n, 10));
                 return { year: y, month: m };
             }
-            const now = new Date();
+            const now = getNowServerSynced();
             return { year: now.getFullYear(), month: now.getMonth() + 1 };
         }
 
@@ -1635,7 +2070,7 @@
             const roleVal = document.getElementById('filter-role').value;
             const searchVal = document.getElementById('filter-search').value.trim().toLowerCase();
 
-            return attendanceLogs.filter(log => {
+            return monthLogs.filter(log => {
                 const matchMonth = !monthVal || (log.dateIso && log.dateIso.startsWith(monthVal));
                 const matchRole = roleVal === 'Semua' || log.role === roleVal;
                 const matchSearch = !searchVal || log.staffName.toLowerCase().includes(searchVal);
@@ -1659,31 +2094,47 @@
             const monthLabel = monthDateObj.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' }).toUpperCase();
             const roleVal = document.getElementById('filter-role').value;
             document.getElementById('print-period-label').textContent = roleVal === 'Semua' ? monthLabel : `${monthLabel} (${roleVal.toUpperCase()})`;
-            document.getElementById('print-title-school').textContent = appSettings.schoolName.toUpperCase();
+            const rekapTitle = appSettings.rekapTitle || `REKAP ABSENSI ${appSettings.schoolName}`;
+            document.getElementById('print-rekap-title').textContent = rekapTitle.toUpperCase();
 
-            const now = new Date();
-            document.getElementById('print-sign-date').textContent = `Manado, ${formatDateIndoLong(now)}`;
+            const now = getNowServerSynced();
+            const signCity = appSettings.signCity || DEFAULT_SETTINGS.signCity;
+            document.getElementById('print-sign-date').textContent = `${signCity}, ${formatDateIndoLong(now)}`;
             document.getElementById('print-timestamp').textContent = `date: ${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()} ${now.toLocaleTimeString('id-ID', { hour12: false })}`;
 
             const shortDays = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
             const dayMeta = [];
             let totalWorkingDays = 0;
             const todayIso = formatDateISO(now);
+            const monthHolidayNotes = [];
 
             for (let d = 1; d <= daysInMonth; d++) {
                 const dt = new Date(year, month - 1, d);
                 const dow = dt.getDay();
                 const isWeekend = (dow === 0 || dow === 6);
                 const iso = `${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-                if (!isWeekend) totalWorkingDays++;
+                const holiday = holidaysMap[iso] || null;
+                const isOffDay = isWeekend || !!holiday;
+                if (!isOffDay) totalWorkingDays++;
+                if (holiday) monthHolidayNotes.push(`${String(d).padStart(2, '0')}: ${holiday.label}`);
+
                 dayMeta.push({
                     day: d,
                     dayStr: String(d).padStart(2, '0'),
                     dayName: shortDays[dow],
                     isWeekend,
+                    holiday,
+                    isOffDay,
                     iso,
                     isPastOrToday: iso <= todayIso
                 });
+            }
+
+            const holidayNotesEl = document.getElementById('print-holiday-notes');
+            if (holidayNotesEl) {
+                holidayNotesEl.textContent = monthHolidayNotes.length > 0
+                    ? `Libur Bulan Ini: ${monthHolidayNotes.join(' • ')}`
+                    : '';
             }
 
             const thead = document.getElementById('rekap-matrix-head');
@@ -1691,15 +2142,23 @@
                 <tr>
                     <th class="col-no border border-slate-700 px-1 py-1.5 font-bold bg-slate-100 w-7">No</th>
                     <th class="col-name border border-slate-700 px-2 py-1.5 font-bold bg-slate-100 text-left min-w-[125px]">Nama</th>
-                    ${dayMeta.map(dm => `
-                        <th class="col-day border border-slate-700 px-0.5 py-1 font-bold ${dm.isWeekend ? 'bg-slate-200 text-rose-700' : 'bg-slate-100 text-slate-800'} min-w-[30px]">
-                            <div class="text-[8px] font-semibold leading-none">${dm.dayName}</div>
-                            <div class="text-[10px] font-extrabold leading-tight">${dm.dayStr}</div>
-                        </th>
-                    `).join('')}
+                    ${dayMeta.map(dm => {
+                        const hdrBg = dm.holiday
+                            ? 'bg-rose-100 text-rose-800'
+                            : (dm.isWeekend ? 'bg-slate-200 text-rose-700' : 'bg-slate-100 text-slate-800');
+                        const titleTip = dm.holiday ? `Libur: ${escapeHtml(dm.holiday.label)} (Klik untuk ubah)` : 'Klik untuk tandai Hari Libur';
+                        return `
+                            <th onclick="openHolidayManagerModal('${dm.iso}')" title="${titleTip}" class="col-day border border-slate-700 px-0.5 py-1 font-bold ${hdrBg} min-w-[30px] cursor-pointer hover:brightness-95 transition">
+                                <div class="text-[8px] font-semibold leading-none">${dm.dayName}</div>
+                                <div class="text-[10px] font-extrabold leading-tight">${dm.dayStr}</div>
+                            </th>
+                        `;
+                    }).join('')}
                     <th class="col-stat border border-slate-700 px-1 py-1 font-bold bg-slate-100 w-7" title="Hari Kerja">HK</th>
                     <th class="col-stat border border-slate-700 px-1 py-1 font-bold bg-emerald-50 text-emerald-800 w-7" title="Hadir">H</th>
-                    <th class="col-stat border border-slate-700 px-1 py-1 font-bold bg-amber-50 text-amber-800 w-7" title="Terlambat">T</th>
+                    <th class="col-stat border border-slate-700 px-1 py-1 font-bold bg-amber-50 text-amber-800 w-7" title="Sakit">S</th>
+                    <th class="col-stat border border-slate-700 px-1 py-1 font-bold bg-sky-50 text-sky-800 w-7" title="Izin">I</th>
+                    <th class="col-stat border border-slate-700 px-1 py-1 font-bold bg-orange-50 text-orange-800 w-7" title="Terlambat">T</th>
                     <th class="col-stat border border-slate-700 px-1 py-1 font-bold bg-rose-50 text-rose-800 w-7" title="Tanpa Keterangan">TK</th>
                 </tr>
             `;
@@ -1707,16 +2166,17 @@
             const logMap = {};
             filteredLogs.forEach(l => {
                 const key = `${l.staffId || l.staffName}__${l.dateIso}`;
-                if (!logMap[key]) logMap[key] = { masuk: null, pulang: null };
+                if (!logMap[key]) logMap[key] = { masuk: null, pulang: null, leave: null };
                 if (l.type === 'Masuk' && !logMap[key].masuk) logMap[key].masuk = l;
                 if (l.type === 'Pulang' && !logMap[key].pulang) logMap[key].pulang = l;
+                if (l.type === 'Keterangan') logMap[key].leave = l;
             });
 
             const tbody = document.getElementById('rekap-table-body');
             if (filteredStaff.length === 0) {
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="${daysInMonth + 6}" class="p-6 text-center text-slate-400 text-xs">
+                        <td colspan="${daysInMonth + 8}" class="p-6 text-center text-slate-400 text-xs">
                             Tidak ada data petugas yang cocok dengan filter.
                         </td>
                     </tr>
@@ -1726,6 +2186,8 @@
 
             tbody.innerHTML = filteredStaff.map((staff, idx) => {
                 let hadirCount = 0;
+                let sakitCount = 0;
+                let izinCount = 0;
                 let telatCount = 0;
                 let tkCount = 0;
 
@@ -1733,29 +2195,54 @@
                     const entry = logMap[`${staff.id}__${dm.iso}`] || logMap[`${staff.name}__${dm.iso}`];
                     const masukLog = entry ? entry.masuk : null;
                     const pulangLog = entry ? entry.pulang : null;
+                    const leaveLog = entry ? entry.leave : null;
 
                     if (masukLog) {
                         hadirCount++;
                         if (masukLog.status === 'Terlambat') telatCount++;
-                    } else if (!dm.isWeekend && dm.isPastOrToday) {
+                    } else if (leaveLog) {
+                        if (leaveLog.status === 'Sakit') sakitCount++;
+                        else if (leaveLog.status === 'Izin') izinCount++;
+                    } else if (!dm.isOffDay && dm.isPastOrToday) {
                         tkCount++;
                     }
 
-                    const bgClass = dm.isWeekend ? 'bg-slate-100/90' : 'bg-white';
-                    if (!masukLog && !pulangLog) {
-                        return `<td class="col-day border border-slate-400 px-0.5 py-1 ${bgClass} text-slate-300">-</td>`;
+                    const bgClass = dm.holiday
+                        ? 'bg-rose-50/90'
+                        : (dm.isWeekend ? 'bg-slate-100/90' : 'bg-white');
+
+                    if (masukLog || pulangLog) {
+                        const inColor = masukLog && masukLog.status === 'Terlambat' ? 'text-rose-600 font-bold' : 'text-slate-900 font-semibold';
+                        const inText = masukLog ? escapeHtml(masukLog.time) : '-';
+                        const outText = pulangLog ? escapeHtml(pulangLog.time) : '-';
+
+                        return `
+                            <td onclick="openDayLogDetailModal('${staff.id}', '${dm.iso}')" class="col-day border border-slate-400 px-0.5 py-1 ${bgClass} cursor-pointer hover:bg-indigo-50 transition leading-tight" title="Klik untuk detail absensi">
+                                <div class="${inColor} font-mono text-[9px]">${inText}</div>
+                                <div class="text-slate-600 font-mono text-[9px] mt-0.5">${outText}</div>
+                            </td>
+                        `;
                     }
 
-                    const inColor = masukLog && masukLog.status === 'Terlambat' ? 'text-rose-600 font-bold' : 'text-slate-900 font-semibold';
-                    const inText = masukLog ? escapeHtml(masukLog.time) : '-';
-                    const outText = pulangLog ? escapeHtml(pulangLog.time) : '-';
+                    if (leaveLog) {
+                        const isSakit = leaveLog.status === 'Sakit';
+                        const badgeClass = isSakit
+                            ? 'bg-amber-100 text-amber-800 border-amber-300'
+                            : 'bg-sky-100 text-sky-800 border-sky-300';
+                        return `
+                            <td onclick="openDayLogDetailModal('${staff.id}', '${dm.iso}')" class="col-day border border-slate-400 px-0.5 py-1 ${bgClass} cursor-pointer hover:bg-indigo-50 transition" title="${escapeHtml(leaveLog.status)}: ${escapeHtml(leaveLog.notes)}">
+                                <span class="inline-block px-1 py-0.5 rounded font-extrabold text-[9px] border ${badgeClass}">${isSakit ? 'S' : 'I'}</span>
+                            </td>
+                        `;
+                    }
 
-                    return `
-                        <td onclick="openDayLogDetailModal('${staff.id}', '${dm.iso}')" class="col-day border border-slate-400 px-0.5 py-1 ${bgClass} cursor-pointer hover:bg-indigo-50 transition leading-tight" title="Klik untuk detail absensi">
-                            <div class="${inColor} font-mono text-[9px]">${inText}</div>
-                            <div class="text-slate-600 font-mono text-[9px] mt-0.5">${outText}</div>
-                        </td>
-                    `;
+                    if (dm.holiday) {
+                        return `
+                            <td onclick="openDayLogDetailModal('${staff.id}', '${dm.iso}')" class="col-day border border-slate-400 px-0.5 py-1 ${bgClass} cursor-pointer hover:bg-rose-100 transition text-rose-500 font-bold text-[9px]" title="Libur: ${escapeHtml(dm.holiday.label)}">L</td>
+                        `;
+                    }
+
+                    return `<td onclick="openDayLogDetailModal('${staff.id}', '${dm.iso}')" class="col-day border border-slate-400 px-0.5 py-1 ${bgClass} text-slate-300 cursor-pointer hover:bg-indigo-50 transition" title="Klik untuk tandai Sakit / Izin">-</td>`;
                 }).join('');
 
                 return `
@@ -1768,7 +2255,9 @@
                         ${dayCellsHtml}
                         <td class="col-stat border border-slate-400 px-1 py-1 font-bold text-slate-700 bg-slate-50">${totalWorkingDays}</td>
                         <td class="col-stat border border-slate-400 px-1 py-1 font-bold text-emerald-700 bg-emerald-50/40">${hadirCount}</td>
-                        <td class="col-stat border border-slate-400 px-1 py-1 font-bold ${telatCount > 0 ? 'text-amber-700 bg-amber-50/60' : 'text-slate-400'}">${telatCount}</td>
+                        <td class="col-stat border border-slate-400 px-1 py-1 font-bold ${sakitCount > 0 ? 'text-amber-700 bg-amber-50/60' : 'text-slate-400'}">${sakitCount}</td>
+                        <td class="col-stat border border-slate-400 px-1 py-1 font-bold ${izinCount > 0 ? 'text-sky-700 bg-sky-50/60' : 'text-slate-400'}">${izinCount}</td>
+                        <td class="col-stat border border-slate-400 px-1 py-1 font-bold ${telatCount > 0 ? 'text-orange-700 bg-orange-50/60' : 'text-slate-400'}">${telatCount}</td>
                         <td class="col-stat border border-slate-400 px-1 py-1 font-bold ${tkCount > 0 ? 'text-rose-700 bg-rose-50/60' : 'text-slate-400'}">${tkCount}</td>
                     </tr>
                 `;
@@ -1779,29 +2268,69 @@
 
         function openDayLogDetailModal(staffId, dateIso) {
             const staff = staffList.find(s => s.id === staffId);
-            const logs = attendanceLogs.filter(l => l.staffId === staffId && l.dateIso === dateIso);
-            if (logs.length === 0) return;
+            if (!staff) return;
 
+            const logs = monthLogs.filter(l => l.staffId === staffId && l.dateIso === dateIso);
             const tzLabel = getIndonesiaTimezoneLabel();
-            const cardsHtml = logs.map(log => `
-                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-                    <div class="flex items-center justify-between">
-                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${log.type === 'Masuk' ? 'bg-emerald-100 text-emerald-800' : 'bg-sky-100 text-sky-800'}">
-                            Absen ${escapeHtml(log.type)} &bull; ${escapeHtml(log.time)} ${tzLabel}
-                        </span>
-                        <button type="button" onclick="confirmDeleteLog('${log.id}')" class="text-xs font-semibold text-rose-600 hover:underline">Hapus</button>
+            const dtDisplay = formatDateIndoShort(new Date(`${dateIso}T08:00:00`));
+            const holiday = holidaysMap[dateIso];
+
+            const holidayBanner = holiday
+                ? `<div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-semibold">Tanggal ini ditandai Hari Libur: ${escapeHtml(holiday.label)}</div>`
+                : '';
+
+            const cardsHtml = logs.length > 0
+                ? logs.map(log => {
+                    const isLeave = log.type === 'Keterangan';
+                    const badgeColor = isLeave
+                        ? (log.status === 'Sakit' ? 'bg-amber-100 text-amber-800' : 'bg-sky-100 text-sky-800')
+                        : (log.type === 'Masuk' ? 'bg-emerald-100 text-emerald-800' : 'bg-sky-100 text-sky-800');
+                    const titleText = isLeave
+                        ? `Status: ${escapeHtml(log.status)}`
+                        : `Absen ${escapeHtml(log.type)} • ${escapeHtml(log.time)} ${tzLabel}`;
+
+                    return `
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${badgeColor}">
+                                    ${titleText}
+                                </span>
+                                <button type="button" onclick="confirmDeleteLog('${log.id}')" class="text-xs font-semibold text-rose-600 hover:underline">Hapus</button>
+                            </div>
+                            ${isLeave
+                                ? `<p class="text-xs text-slate-600">Catatan: <strong>${escapeHtml(log.notes || '-')}</strong></p>`
+                                : `
+                                    <p class="text-xs text-slate-600">Status: <strong>${escapeHtml(log.status)}</strong> &bull; GPS: <strong>${escapeHtml(log.gpsStatus)}</strong></p>
+                                    <p class="text-[11px] text-slate-500">Sumber Waktu: <strong>${escapeHtml(log.timeSource || 'Perangkat')}</strong></p>
+                                    ${log.selfie
+                                        ? `<img src="${log.selfie}" alt="Bukti Selfie" class="w-full rounded-lg border border-slate-200">`
+                                        : `<p class="text-[11px] text-slate-400 italic">Tidak ada foto selfie tersimpan pada data ini.</p>`
+                                    }
+                                `
+                            }
+                        </div>
+                    `;
+                }).join('')
+                : `<p class="text-xs text-slate-500 text-center py-2">Belum ada catatan kehadiran pada tanggal ini.</p>`;
+
+            const leaveFormHtml = `
+                <div class="pt-3 border-t border-slate-200 space-y-2.5">
+                    <p class="text-xs font-bold text-slate-700">Input Keterangan Resmi (Admin)</p>
+                    <input type="text" id="leave-note-input" placeholder="Catatan opsional (misal: Demam / Urusan keluarga)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs outline-none focus:border-indigo-500">
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="saveLeaveStatus('${staff.id}', '${dateIso}', 'Sakit')" class="py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs transition">
+                            Tandai Sakit (S)
+                        </button>
+                        <button type="button" onclick="saveLeaveStatus('${staff.id}', '${dateIso}', 'Izin')" class="py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs transition">
+                            Tandai Izin (I)
+                        </button>
                     </div>
-                    <p class="text-xs text-slate-600">Status: <strong>${escapeHtml(log.status)}</strong> &bull; GPS: <strong>${escapeHtml(log.gpsStatus)}</strong></p>
-                    ${log.selfie
-                        ? `<img src="${log.selfie}" alt="Bukti Selfie" class="w-full rounded-lg border border-slate-200">`
-                        : `<p class="text-[11px] text-slate-400 italic">Tidak ada foto selfie tersimpan pada data ini.</p>`
-                    }
                 </div>
-            `).join('');
+            `;
 
             openModal(
-                `Detail Absensi — ${escapeHtml(staff ? staff.name : '')} (${escapeHtml(logs[0].dateDisplay)})`,
-                `<div class="space-y-3 max-h-[65vh] overflow-y-auto pr-1">${cardsHtml}</div>`,
+                `${escapeHtml(staff.name)} — ${escapeHtml(dtDisplay)}`,
+                `<div class="space-y-3 max-h-[65vh] overflow-y-auto pr-1">${holidayBanner}${cardsHtml}${leaveFormHtml}</div>`,
                 `<button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-semibold text-xs">Tutup</button>`
             );
         }
@@ -1809,7 +2338,7 @@
         function confirmDeleteLog(logId) {
             openModal(
                 'Hapus Data Absensi?',
-                '<p class="text-sm text-slate-600">Apakah Anda yakin ingin menghapus catatan absensi ini dari rekap?</p>',
+                '<p class="text-sm text-slate-600">Apakah Anda yakin ingin menghapus catatan absensi/keterangan ini dari rekap?</p>',
                 `<button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-700 font-semibold text-xs">Batal</button>
                  <button type="button" onclick="deleteLog('${logId}')" class="px-4 py-2 rounded-xl bg-rose-600 text-white font-semibold text-xs">Hapus</button>`
             );
@@ -1820,15 +2349,16 @@
                 if (db && currentUser) {
                     await deleteDoc(doc(getLogsColRef(), logId));
                 } else {
-                    attendanceLogs = attendanceLogs.filter(l => l.id !== logId);
+                    monthLogs = monthLogs.filter(l => l.id !== logId);
+                    todayLogs = todayLogs.filter(l => l.id !== logId);
                     renderRekap();
                     updateTodayStaffStatus();
                 }
                 closeModal();
-                showToast('Catatan absensi berhasil dihapus.', 'info');
+                showToast('Catatan berhasil dihapus.', 'info');
             } catch (err) {
                 console.error('Gagal menghapus log:', err);
-                showToast('Gagal menghapus catatan absensi.', 'error');
+                showToast('Gagal menghapus catatan.', 'error');
             }
         }
 
@@ -1845,35 +2375,41 @@
 
             const dayCols = [];
             let totalWorkingDays = 0;
-            const todayIso = formatDateISO(new Date());
+            const todayIso = formatDateISO(getNowServerSynced());
             for (let d = 1; d <= daysInMonth; d++) {
+                const iso = `${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
                 dayCols.push(String(d).padStart(2, '0'));
                 const dow = new Date(year, month - 1, d).getDay();
-                if (dow !== 0 && dow !== 6) totalWorkingDays++;
+                if (dow !== 0 && dow !== 6 && !holidaysMap[iso]) totalWorkingDays++;
             }
 
-            const headers = ['No', 'Nama Petugas', 'Jabatan', ...dayCols, 'HK', 'Hadir', 'Telat', 'TK'];
+            const headers = ['No', 'Nama Petugas', 'Jabatan', ...dayCols, 'HK', 'Hadir', 'Sakit', 'Izin', 'Telat', 'TK'];
             const rows = filteredStaff.map((staff, idx) => {
-                let hadir = 0, telat = 0, tk = 0;
+                let hadir = 0, sakit = 0, izin = 0, telat = 0, tk = 0;
                 const cells = [];
                 for (let d = 1; d <= daysInMonth; d++) {
                     const iso = `${year}-${String(month).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
                     const dow = new Date(year, month - 1, d).getDay();
-                    const isWeekend = (dow === 0 || dow === 6);
+                    const isOff = (dow === 0 || dow === 6 || !!holidaysMap[iso]);
                     const masuk = filteredLogs.find(l => l.staffId === staff.id && l.dateIso === iso && l.type === 'Masuk');
                     const pulang = filteredLogs.find(l => l.staffId === staff.id && l.dateIso === iso && l.type === 'Pulang');
+                    const leave = filteredLogs.find(l => l.staffId === staff.id && l.dateIso === iso && l.type === 'Keterangan');
 
                     if (masuk) {
                         hadir++;
                         if (masuk.status === 'Terlambat') telat++;
-                    } else if (!isWeekend && iso <= todayIso) {
-                        tk++;
-                    }
-
-                    if (!masuk && !pulang) {
-                        cells.push('""');
+                        cells.push(`"${masuk.time} / ${pulang ? pulang.time : '-'}"`);
+                    } else if (pulang) {
+                        cells.push(`"- / ${pulang.time}"`);
+                    } else if (leave) {
+                        if (leave.status === 'Sakit') sakit++;
+                        else if (leave.status === 'Izin') izin++;
+                        cells.push(`"${leave.status === 'Sakit' ? 'S' : 'I'}"`);
+                    } else if (holidaysMap[iso]) {
+                        cells.push('"L"');
                     } else {
-                        cells.push(`"${masuk ? masuk.time : '-'} / ${pulang ? pulang.time : '-'}"`);
+                        if (!isOff && iso <= todayIso) tk++;
+                        cells.push('""');
                     }
                 }
                 return [
@@ -1883,6 +2419,8 @@
                     ...cells,
                     totalWorkingDays,
                     hadir,
+                    sakit,
+                    izin,
                     telat,
                     tk
                 ];
@@ -1899,11 +2437,12 @@
         }
 
         function printRekapKepsek() {
-            window.print();
+            setPrintOrientation('landscape');
+            setTimeout(() => window.print(), 80);
         }
 
         // ============================================================
-        // 8. PENGATURAN SEKOLAH & MANAJEMEN PETUGAS
+        // 10. PENGATURAN SEKOLAH, PETUGAS & PERAWATAN FOTO LAMA
         // ============================================================
         function applySettingsToUI() {
             document.getElementById('header-school-name').textContent = appSettings.schoolName;
@@ -1911,6 +2450,8 @@
             document.getElementById('print-kop-line2').textContent = appSettings.kopLine2 || DEFAULT_SETTINGS.kopLine2;
             document.getElementById('print-school-name').textContent = appSettings.schoolName;
             document.getElementById('print-school-address').textContent = appSettings.schoolAddress;
+            const rekapTitle = appSettings.rekapTitle || `REKAP ABSENSI ${appSettings.schoolName}`;
+            document.getElementById('print-rekap-title').textContent = rekapTitle.toUpperCase();
             document.getElementById('print-kepsek-name').textContent = appSettings.kepsekName;
             document.getElementById('print-kepsek-nip').textContent = appSettings.kepsekNip;
 
@@ -1918,6 +2459,8 @@
             document.getElementById('set-kop-line2').value = appSettings.kopLine2 || DEFAULT_SETTINGS.kopLine2;
             document.getElementById('set-school-name').value = appSettings.schoolName;
             document.getElementById('set-school-address').value = appSettings.schoolAddress;
+            document.getElementById('set-rekap-title').value = rekapTitle;
+            document.getElementById('set-sign-city').value = appSettings.signCity || DEFAULT_SETTINGS.signCity;
             document.getElementById('set-kepsek-name').value = appSettings.kepsekName;
             document.getElementById('set-kepsek-nip').value = appSettings.kepsekNip;
             document.getElementById('set-lat').value = appSettings.lat;
@@ -1928,35 +2471,11 @@
             document.getElementById('set-require-selfie').checked = appSettings.requireSelfie;
             document.getElementById('set-admin-user').value = appSettings.adminUser;
             document.getElementById('set-admin-pass').value = appSettings.adminPass;
-        }
 
-        async function saveSettings() {
-            appSettings.kopLine1 = document.getElementById('set-kop-line1').value.trim() || DEFAULT_SETTINGS.kopLine1;
-            appSettings.kopLine2 = document.getElementById('set-kop-line2').value.trim() || DEFAULT_SETTINGS.kopLine2;
-            appSettings.schoolName = document.getElementById('set-school-name').value.trim() || DEFAULT_SETTINGS.schoolName;
-            appSettings.schoolAddress = document.getElementById('set-school-address').value.trim() || DEFAULT_SETTINGS.schoolAddress;
-            appSettings.kepsekName = document.getElementById('set-kepsek-name').value.trim() || DEFAULT_SETTINGS.kepsekName;
-            appSettings.kepsekNip = document.getElementById('set-kepsek-nip').value.trim() || DEFAULT_SETTINGS.kepsekNip;
-            appSettings.lat = parseFloat(document.getElementById('set-lat').value) || DEFAULT_SETTINGS.lat;
-            appSettings.lng = parseFloat(document.getElementById('set-lng').value) || DEFAULT_SETTINGS.lng;
-            appSettings.maxRadius = parseInt(document.getElementById('set-radius').value, 10) || 100;
-            appSettings.lateTime = document.getElementById('set-late-time').value || '07:00';
-            appSettings.requireGps = document.getElementById('set-require-gps').checked;
-            appSettings.requireSelfie = document.getElementById('set-require-selfie').checked;
-            appSettings.adminUser = document.getElementById('set-admin-user').value.trim() || DEFAULT_SETTINGS.adminUser;
-            appSettings.adminPass = document.getElementById('set-admin-pass').value || DEFAULT_SETTINGS.adminPass;
-
-            try {
-                if (db && currentUser) {
-                    await setDoc(getSettingsDocRef(), appSettings);
-                }
-                applySettingsToUI();
-                generateSchoolQrCode();
-                renderRekap();
-                showToast('Pengaturan sekolah & akun admin berhasil disimpan ke Firebase!', 'success');
-            } catch (err) {
-                console.error('Gagal menyimpan pengaturan:', err);
-                showToast('Gagal menyimpan pengaturan. Pastikan Firestore Rules sudah dipublikasikan.', 'error');
+            if (!appSettings.requireGps) {
+                updateGpsPill('GPS Opsional', 'bg-white/15 text-indigo-100');
+                const warnCard = document.getElementById('gps-warning-card');
+                if (warnCard) warnCard.classList.add('hidden');
             }
         }
 
@@ -1977,6 +2496,89 @@
                 },
                 { enableHighAccuracy: true, timeout: 10000 }
             );
+        }
+
+        async function saveSettings() {
+            const schoolNameVal = document.getElementById('set-school-name').value.trim() || DEFAULT_SETTINGS.schoolName;
+            const updatedSettings = {
+                ...appSettings,
+                kopLine1: document.getElementById('set-kop-line1').value.trim() || DEFAULT_SETTINGS.kopLine1,
+                kopLine2: document.getElementById('set-kop-line2').value.trim() || DEFAULT_SETTINGS.kopLine2,
+                schoolName: schoolNameVal,
+                schoolAddress: document.getElementById('set-school-address').value.trim() || DEFAULT_SETTINGS.schoolAddress,
+                rekapTitle: document.getElementById('set-rekap-title').value.trim() || `REKAP ABSENSI ${schoolNameVal}`,
+                signCity: document.getElementById('set-sign-city').value.trim() || DEFAULT_SETTINGS.signCity,
+                kepsekName: document.getElementById('set-kepsek-name').value.trim() || DEFAULT_SETTINGS.kepsekName,
+                kepsekNip: document.getElementById('set-kepsek-nip').value.trim() || DEFAULT_SETTINGS.kepsekNip,
+                lat: parseFloat(document.getElementById('set-lat').value) || DEFAULT_SETTINGS.lat,
+                lng: parseFloat(document.getElementById('set-lng').value) || DEFAULT_SETTINGS.lng,
+                maxRadius: Math.max(10, parseInt(document.getElementById('set-radius').value, 10) || DEFAULT_SETTINGS.maxRadius),
+                lateTime: document.getElementById('set-late-time').value || DEFAULT_SETTINGS.lateTime,
+                requireGps: document.getElementById('set-require-gps').checked,
+                requireSelfie: document.getElementById('set-require-selfie').checked,
+                adminUser: document.getElementById('set-admin-user').value.trim() || DEFAULT_SETTINGS.adminUser,
+                adminPass: document.getElementById('set-admin-pass').value || DEFAULT_SETTINGS.adminPass
+            };
+
+            appSettings = updatedSettings;
+
+            try {
+                if (db && currentUser) {
+                    await setDoc(getSettingsDocRef(), appSettings);
+                }
+                applySettingsToUI();
+                generateSchoolQrCode();
+                renderRekap();
+                if (appSettings.requireGps) {
+                    checkGpsLocation(true);
+                }
+                showToast('Pengaturan sekolah berhasil disimpan!', 'success');
+            } catch (err) {
+                console.error('Gagal menyimpan pengaturan:', err);
+                showToast('Gagal menyimpan pengaturan ke Firebase. Cek koneksi atau Firestore Rules.', 'error');
+            }
+        }
+
+        function confirmCleanupOldPhotos() {
+            const cutoff = new Date(getNowServerSynced().getTime() - 90 * 24 * 60 * 60 * 1000);
+            const cutoffIso = formatDateISO(cutoff);
+            openModal(
+                'Bersihkan Foto Selfie Lama (> 3 Bulan)?',
+                `<p class="text-sm text-slate-600">Semua foto selfie sebelum tanggal <strong>${cutoffIso}</strong> akan dihapus untuk menghemat kuota penyimpanan Firebase. <strong>Catatan jam masuk/pulang dan rekap bulanan tetap aman tersimpan.</strong></p>`,
+                `<button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-700 font-semibold text-xs">Batal</button>
+                 <button type="button" onclick="cleanupOldPhotos('${cutoffIso}')" class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-semibold text-xs">Ya, Bersihkan Foto</button>`
+            );
+        }
+
+        async function cleanupOldPhotos(cutoffIso) {
+            if (!db || !currentUser) {
+                closeModal();
+                showToast('Belum terhubung ke Firebase.', 'warning');
+                return;
+            }
+            try {
+                const qOld = query(getLogsColRef(), where('dateIso', '<', cutoffIso));
+                const snap = await getDocs(qOld);
+                const updates = [];
+                snap.forEach((d) => {
+                    const data = d.data();
+                    if (data && data.selfie) {
+                        updates.push(updateDoc(d.ref, { selfie: '' }));
+                    }
+                });
+                await Promise.all(updates);
+                closeModal();
+                showToast(
+                    updates.length > 0
+                        ? `Berhasil membersihkan ${updates.length} foto selfie lama. Arsip jam tetap utuh!`
+                        : 'Tidak ada foto selfie lama (> 3 bulan) yang perlu dibersihkan.',
+                    'success'
+                );
+            } catch (err) {
+                console.error('Gagal membersihkan foto lama:', err);
+                closeModal();
+                showToast('Gagal membersihkan foto lama.', 'error');
+            }
         }
 
         function renderStaffDropdown() {
@@ -2083,7 +2685,7 @@
         function confirmResetAllData() {
             openModal(
                 'Bersihkan Semua Data?',
-                '<p class="text-sm text-slate-600">Seluruh daftar petugas, riwayat absensi, dan pengaturan akan dihapus dari cloud serta dikembalikan ke kondisi awal.</p>',
+                '<p class="text-sm text-slate-600">Seluruh daftar petugas, riwayat absensi, hari libur, dan pengaturan akan dihapus dari cloud serta dikembalikan ke kondisi awal.</p>',
                 `<button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-700 font-semibold text-xs">Batal</button>
                  <button type="button" onclick="resetAllData()" class="px-4 py-2 rounded-xl bg-rose-600 text-white font-semibold text-xs">Ya, Bersihkan</button>`
             );
@@ -2092,15 +2694,22 @@
         async function resetAllData() {
             try {
                 if (db && currentUser) {
+                    const [logsSnap, holidaysSnap] = await Promise.all([
+                        getDocs(getLogsColRef()),
+                        getDocs(getHolidaysColRef())
+                    ]);
                     const deletions = [
                         ...staffList.map(s => deleteDoc(doc(getStaffColRef(), s.id))),
-                        ...attendanceLogs.map(l => deleteDoc(doc(getLogsColRef(), l.id)))
+                        ...logsSnap.docs.map(d => deleteDoc(d.ref)),
+                        ...holidaysSnap.docs.map(d => deleteDoc(d.ref))
                     ];
                     await Promise.all(deletions);
                     await setDoc(getSettingsDocRef(), { ...DEFAULT_SETTINGS });
                 } else {
                     staffList = [];
-                    attendanceLogs = [];
+                    todayLogs = [];
+                    monthLogs = [];
+                    holidaysMap = {};
                     appSettings = { ...DEFAULT_SETTINGS };
                     applySettingsToUI();
                     renderStaffDropdown();
@@ -2116,7 +2725,7 @@
         }
 
         // ============================================================
-        // 9. UTILITAS UI (TOAST, MODAL, ESCAPE HTML)
+        // 11. UTILITAS UI (TOAST, MODAL, ESCAPE HTML)
         // ============================================================
         function showToast(message, type = 'info') {
             const container = document.getElementById('toast-container');
@@ -2164,7 +2773,7 @@
                 .replace(/'/g, '&#39;');
         }
 
-        // Ekspor seluruh fungsi interaktif ke global window agar tombol HTML bekerja dalam script module
+        // Ekspor seluruh fungsi interaktif ke global window
         Object.assign(window, {
             closeModal,
             openAdminLogin,
@@ -2176,16 +2785,24 @@
             selectAbsenType,
             cancelSimpleAbsenFlow,
             startQrScanner,
+            toggleQrCamera,
             captureSelfieAndSubmit,
             startSelfieCamera,
             handleAdminLogin,
             regenerateQrToken,
             printQrPoster,
+            onFilterMonthChange,
             renderRekap,
             exportCSV,
             printRekapKepsek,
+            openHolidayManagerModal,
+            saveHoliday,
+            removeHoliday,
+            saveLeaveStatus,
             setSchoolLocationFromCurrentGps,
             saveSettings,
+            confirmCleanupOldPhotos,
+            cleanupOldPhotos,
             addStaff,
             confirmResetAllData,
             openDayLogDetailModal,
