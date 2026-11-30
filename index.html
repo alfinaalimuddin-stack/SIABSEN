@@ -584,6 +584,10 @@
                     </div>
 
                     <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="openManualAbsenModal()" class="px-3.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-xs flex items-center gap-1.5 shadow-sm transition">
+                            <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+                            <span>Input Absen Manual</span>
+                        </button>
                         <button type="button" onclick="openHolidayManagerModal()" class="px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold text-xs flex items-center gap-1.5 shadow-sm transition">
                             <i data-lucide="calendar-off" class="w-4 h-4"></i>
                             <span>Atur Hari Libur</span>
@@ -660,9 +664,9 @@
                     <p class="text-xs sm:text-sm font-bold uppercase text-slate-800 mt-0.5">BULAN <span id="print-period-label">NOVEMBER 2026</span></p>
                 </div>
 
-                <!-- Petunjuk Klik Detail Selfie & Sakit/Izin (Khusus Tampilan Layar) -->
+                <!-- Petunjuk Klik Detail Selfie, Absen Manual & Sakit/Izin (Khusus Tampilan Layar) -->
                 <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 no-print">
-                    <span><strong class="text-slate-700">Tips Admin:</strong> Klik <strong>sel tanggal</strong> mana saja untuk lihat selfie/GPS atau tandai <strong>Sakit (S) / Izin (I)</strong>. Klik <strong>angka tanggal</strong> di atas untuk atur Hari Libur.</span>
+                    <span><strong class="text-slate-700">Tips Admin:</strong> Klik <strong>sel tanggal</strong> mana saja untuk isi <strong>Absen Manual</strong>, lihat selfie/GPS, atau tandai <strong>Sakit (S) / Izin (I)</strong>. Klik <strong>angka tanggal</strong> di atas untuk atur Hari Libur.</span>
                     <span class="flex flex-wrap items-center gap-3">
                         <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-600 inline-block"></span> Hadir</span>
                         <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500 inline-block"></span> Sakit (S)</span>
@@ -1902,8 +1906,183 @@
         }
 
         // ============================================================
-        // 8. HARI LIBUR NASIONAL / SEKOLAH & STATUS SAKIT / IZIN
+        // 8. ABSEN MANUAL (ADMIN), HARI LIBUR & STATUS SAKIT / IZIN
         // ============================================================
+        function openManualAbsenModal() {
+            if (staffList.length === 0) {
+                showToast('Tambahkan daftar petugas terlebih dahulu di menu Pengaturan & Petugas.', 'warning');
+                return;
+            }
+            const { year, month } = getSelectedYearMonth();
+            const defaultDate = `${year}-${String(month).padStart(2, '0')}-01`;
+            const staffOptions = staffList.map(s =>
+                `<option value="${s.id}">${escapeHtml(s.name)} (${escapeHtml(s.role)})</option>`
+            ).join('');
+
+            openModal(
+                'Input Absen Manual (Admin)',
+                `
+                <div class="space-y-3.5">
+                    <p class="text-xs text-slate-500">Gunakan form ini untuk melengkapi absensi tanggal-tanggal sebelumnya secara cepat. Kosongkan salah satu jam jika hanya ingin mengisi Masuk atau Pulang saja.</p>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Pilih Petugas</label>
+                        <select id="manual-staff-id" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs font-semibold text-slate-800 outline-none focus:border-indigo-500">
+                            ${staffOptions}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tanggal Absensi</label>
+                        <input type="date" id="manual-date-iso" value="${escapeHtml(defaultDate)}" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium outline-none focus:border-indigo-500">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-emerald-700 mb-1">Jam Masuk</label>
+                            <input type="time" id="manual-time-masuk" value="06:45" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-mono outline-none focus:border-indigo-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-sky-700 mb-1">Jam Pulang</label>
+                            <input type="time" id="manual-time-pulang" value="15:00" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-mono outline-none focus:border-indigo-500">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Catatan (Opsional)</label>
+                        <input type="text" id="manual-notes" value="Input Manual Admin" placeholder="Contoh: Rekap manual awal bulan" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-indigo-500">
+                    </div>
+                </div>
+                `,
+                `
+                <button type="button" onclick="closeModal()" class="px-3.5 py-2 rounded-xl bg-slate-200 text-slate-700 font-semibold text-xs">Tutup</button>
+                <button type="button" onclick="submitManualAbsenForm(true)" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-semibold text-xs">Simpan &amp; +1 Hari</button>
+                <button type="button" onclick="submitManualAbsenForm(false)" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs">Simpan</button>
+                `
+            );
+        }
+
+        async function saveManualAbsenRecord(staffId, dateIso, masukTime, pulangTime, notes) {
+            const staff = staffList.find(s => s.id === staffId);
+            if (!staff) {
+                showToast('Petugas tidak ditemukan.', 'error');
+                return false;
+            }
+            if (!dateIso) {
+                showToast('Pilih tanggal absensi terlebih dahulu.', 'warning');
+                return false;
+            }
+            if (!masukTime && !pulangTime) {
+                showToast('Isi minimal salah satu: Jam Masuk atau Jam Pulang.', 'warning');
+                return false;
+            }
+
+            const dtBase = new Date(`${dateIso}T08:00:00`);
+            const dateDisplay = formatDateIndoShort(dtBase);
+            const monthKey = dateIso.slice(0, 7);
+            const cleanNotes = (notes || '').trim() || 'Input Manual Admin';
+
+            const existingMasuk = monthLogs.find(l => l.staffId === staffId && l.dateIso === dateIso && l.type === 'Masuk');
+            const existingPulang = monthLogs.find(l => l.staffId === staffId && l.dateIso === dateIso && l.type === 'Pulang');
+            const existingLeave = monthLogs.find(l => l.staffId === staffId && l.dateIso === dateIso && l.type === 'Keterangan');
+
+            const logsToSave = [];
+
+            if (masukTime) {
+                const masukId = existingMasuk ? existingMasuk.id : `manual-masuk-${staffId}-${dateIso}`;
+                const createdMs = new Date(`${dateIso}T${masukTime}:00`).getTime() || Date.now();
+                logsToSave.push({
+                    id: masukId,
+                    createdAt: createdMs,
+                    dateIso: dateIso,
+                    monthKey: monthKey,
+                    dateDisplay: dateDisplay,
+                    time: masukTime,
+                    staffId: staff.id,
+                    staffName: staff.name,
+                    role: staff.role,
+                    type: 'Masuk',
+                    status: masukTime > appSettings.lateTime ? 'Terlambat' : 'Tepat Waktu',
+                    gpsStatus: 'Input Manual Admin',
+                    timeSource: 'Input Manual Admin',
+                    selfie: existingMasuk && existingMasuk.selfie ? existingMasuk.selfie : '',
+                    notes: cleanNotes
+                });
+            }
+
+            if (pulangTime) {
+                const pulangId = existingPulang ? existingPulang.id : `manual-pulang-${staffId}-${dateIso}`;
+                const createdMs = new Date(`${dateIso}T${pulangTime}:00`).getTime() || Date.now();
+                logsToSave.push({
+                    id: pulangId,
+                    createdAt: createdMs,
+                    dateIso: dateIso,
+                    monthKey: monthKey,
+                    dateDisplay: dateDisplay,
+                    time: pulangTime,
+                    staffId: staff.id,
+                    staffName: staff.name,
+                    role: staff.role,
+                    type: 'Pulang',
+                    status: 'Selesai Shift',
+                    gpsStatus: 'Input Manual Admin',
+                    timeSource: 'Input Manual Admin',
+                    selfie: existingPulang && existingPulang.selfie ? existingPulang.selfie : '',
+                    notes: cleanNotes
+                });
+            }
+
+            try {
+                if (db && currentUser) {
+                    const tasks = logsToSave.map(item => setDoc(doc(getLogsColRef(), item.id), item));
+                    if (existingLeave) {
+                        tasks.push(deleteDoc(doc(getLogsColRef(), existingLeave.id)));
+                    }
+                    await Promise.all(tasks);
+                } else {
+                    if (existingLeave) {
+                        monthLogs = monthLogs.filter(l => l.id !== existingLeave.id);
+                    }
+                    logsToSave.forEach(item => {
+                        monthLogs = monthLogs.filter(l => l.id !== item.id);
+                        monthLogs.push(item);
+                    });
+                    renderRekap();
+                }
+                showToast(`Absen manual ${staff.name} (${dateIso}) berhasil disimpan!`, 'success');
+                return true;
+            } catch (err) {
+                console.error('Gagal menyimpan absen manual:', err);
+                showToast('Gagal menyimpan absen manual ke server.', 'error');
+                return false;
+            }
+        }
+
+        async function submitManualAbsenForm(advanceNextDay = false) {
+            const staffId = document.getElementById('manual-staff-id')?.value;
+            const dateInput = document.getElementById('manual-date-iso');
+            const dateIso = dateInput?.value;
+            const masukTime = document.getElementById('manual-time-masuk')?.value || '';
+            const pulangTime = document.getElementById('manual-time-pulang')?.value || '';
+            const notes = document.getElementById('manual-notes')?.value || '';
+
+            const ok = await saveManualAbsenRecord(staffId, dateIso, masukTime, pulangTime, notes);
+            if (!ok) return;
+
+            if (advanceNextDay && dateInput && dateIso) {
+                const nextDt = new Date(`${dateIso}T08:00:00`);
+                nextDt.setDate(nextDt.getDate() + 1);
+                dateInput.value = formatDateISO(nextDt);
+            } else {
+                closeModal();
+            }
+        }
+
+        async function submitManualAbsenFromCell(staffId, dateIso) {
+            const masukTime = document.getElementById('cell-manual-masuk')?.value || '';
+            const pulangTime = document.getElementById('cell-manual-pulang')?.value || '';
+            const notes = document.getElementById('cell-manual-notes')?.value || 'Input Manual Admin';
+
+            const ok = await saveManualAbsenRecord(staffId, dateIso, masukTime, pulangTime, notes);
+            if (ok) closeModal();
+        }
+
         function openHolidayManagerModal(prefillDateIso = '') {
             const { year, month } = getSelectedYearMonth();
             const monthPrefix = `${year}-${String(month).padStart(2, '0')}`;
@@ -2217,7 +2396,7 @@
                         const outText = pulangLog ? escapeHtml(pulangLog.time) : '-';
 
                         return `
-                            <td onclick="openDayLogDetailModal('${staff.id}', '${dm.iso}')" class="col-day border border-slate-400 px-0.5 py-1 ${bgClass} cursor-pointer hover:bg-indigo-50 transition leading-tight" title="Klik untuk detail absensi">
+                            <td onclick="openDayLogDetailModal('${staff.id}', '${dm.iso}')" class="col-day border border-slate-400 px-0.5 py-1 ${bgClass} cursor-pointer hover:bg-indigo-50 transition leading-tight" title="Klik untuk detail / ubah absensi">
                                 <div class="${inColor} font-mono text-[9px]">${inText}</div>
                                 <div class="text-slate-600 font-mono text-[9px] mt-0.5">${outText}</div>
                             </td>
@@ -2242,7 +2421,7 @@
                         `;
                     }
 
-                    return `<td onclick="openDayLogDetailModal('${staff.id}', '${dm.iso}')" class="col-day border border-slate-400 px-0.5 py-1 ${bgClass} text-slate-300 cursor-pointer hover:bg-indigo-50 transition" title="Klik untuk tandai Sakit / Izin">-</td>`;
+                    return `<td onclick="openDayLogDetailModal('${staff.id}', '${dm.iso}')" class="col-day border border-slate-400 px-0.5 py-1 ${bgClass} text-slate-300 cursor-pointer hover:bg-indigo-50 transition" title="Klik untuk isi Absen Manual / Sakit / Izin">-</td>`;
                 }).join('');
 
                 return `
@@ -2271,6 +2450,8 @@
             if (!staff) return;
 
             const logs = monthLogs.filter(l => l.staffId === staffId && l.dateIso === dateIso);
+            const existingMasuk = logs.find(l => l.type === 'Masuk');
+            const existingPulang = logs.find(l => l.type === 'Pulang');
             const tzLabel = getIndonesiaTimezoneLabel();
             const dtDisplay = formatDateIndoShort(new Date(`${dateIso}T08:00:00`));
             const holiday = holidaysMap[dateIso];
@@ -2301,7 +2482,7 @@
                                 ? `<p class="text-xs text-slate-600">Catatan: <strong>${escapeHtml(log.notes || '-')}</strong></p>`
                                 : `
                                     <p class="text-xs text-slate-600">Status: <strong>${escapeHtml(log.status)}</strong> &bull; GPS: <strong>${escapeHtml(log.gpsStatus)}</strong></p>
-                                    <p class="text-[11px] text-slate-500">Sumber Waktu: <strong>${escapeHtml(log.timeSource || 'Perangkat')}</strong></p>
+                                    <p class="text-[11px] text-slate-500">Sumber Waktu: <strong>${escapeHtml(log.timeSource || 'Perangkat')}</strong>${log.notes && log.notes !== '-' ? ` &bull; Catatan: <strong>${escapeHtml(log.notes)}</strong>` : ''}</p>
                                     ${log.selfie
                                         ? `<img src="${log.selfie}" alt="Bukti Selfie" class="w-full rounded-lg border border-slate-200">`
                                         : `<p class="text-[11px] text-slate-400 italic">Tidak ada foto selfie tersimpan pada data ini.</p>`
@@ -2313,9 +2494,29 @@
                 }).join('')
                 : `<p class="text-xs text-slate-500 text-center py-2">Belum ada catatan kehadiran pada tanggal ini.</p>`;
 
+            const manualFormHtml = `
+                <div class="pt-3 border-t border-slate-200 space-y-2.5">
+                    <p class="text-xs font-bold text-indigo-800">Input / Ubah Absen Manual (Admin)</p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] font-semibold text-emerald-700 mb-1">Jam Masuk</label>
+                            <input type="time" id="cell-manual-masuk" value="${existingMasuk ? escapeHtml(existingMasuk.time) : '06:45'}" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs font-mono outline-none focus:border-indigo-500">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-semibold text-sky-700 mb-1">Jam Pulang</label>
+                            <input type="time" id="cell-manual-pulang" value="${existingPulang ? escapeHtml(existingPulang.time) : '15:00'}" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs font-mono outline-none focus:border-indigo-500">
+                        </div>
+                    </div>
+                    <input type="text" id="cell-manual-notes" value="Input Manual Admin" placeholder="Catatan opsional" class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs outline-none focus:border-indigo-500">
+                    <button type="button" onclick="submitManualAbsenFromCell('${staff.id}', '${dateIso}')" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition">
+                        Simpan Absen Manual
+                    </button>
+                </div>
+            `;
+
             const leaveFormHtml = `
                 <div class="pt-3 border-t border-slate-200 space-y-2.5">
-                    <p class="text-xs font-bold text-slate-700">Input Keterangan Resmi (Admin)</p>
+                    <p class="text-xs font-bold text-slate-700">Atau Tandai Keterangan Resmi (Admin)</p>
                     <input type="text" id="leave-note-input" placeholder="Catatan opsional (misal: Demam / Urusan keluarga)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs outline-none focus:border-indigo-500">
                     <div class="grid grid-cols-2 gap-2">
                         <button type="button" onclick="saveLeaveStatus('${staff.id}', '${dateIso}', 'Sakit')" class="py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs transition">
@@ -2330,7 +2531,7 @@
 
             openModal(
                 `${escapeHtml(staff.name)} — ${escapeHtml(dtDisplay)}`,
-                `<div class="space-y-3 max-h-[65vh] overflow-y-auto pr-1">${holidayBanner}${cardsHtml}${leaveFormHtml}</div>`,
+                `<div class="space-y-3 max-h-[65vh] overflow-y-auto pr-1">${holidayBanner}${cardsHtml}${manualFormHtml}${leaveFormHtml}</div>`,
                 `<button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-semibold text-xs">Tutup</button>`
             );
         }
@@ -2795,6 +2996,9 @@
             renderRekap,
             exportCSV,
             printRekapKepsek,
+            openManualAbsenModal,
+            submitManualAbsenForm,
+            submitManualAbsenFromCell,
             openHolidayManagerModal,
             saveHoliday,
             removeHoliday,
